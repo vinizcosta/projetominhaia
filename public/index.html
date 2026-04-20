@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle Financeiro - Pequenos Negócios</title>
+    <!-- Chart.js via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        /* ==================== RESET E BASE ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        /* ==================== CONTAINER PRINCIPAL ==================== */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ==================== CABEÇALHO ==================== */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            color: #7f8c8d;
+            font-size: 0.95rem;
+        }
+
+        /* ==================== GRID LAYOUT ==================== */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ==================== CARDS ==================== */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        /* ==================== RECEITAS (VERDE) ==================== */
+        .receitas .card-icon {
+            background: #d4edda;
+            color: #28a745;
+        }
+
+        .receitas .card-title {
+            color: #28a745;
+        }
+
+        .receitas .btn-add {
+            background: #28a745;
+        }
+
+        .receitas .btn-add:hover {
+            background: #218838;
+        }
+
+        /* ==================== GASTOS (VERMELHO) ==================== */
+        .gastos .card-icon {
+            background: #f8d7da;
+            color: #dc3545;
+        }
+
+        .gastos .card-title {
+            color: #dc3545;
+        }
+
+        .gastos .btn-add {
+            background: #dc3545;
+        }
+
+        .gastos .btn-add:hover {
+            background: #c82333;
+        }
+
+        /* ==================== FORMULÁRIOS ==================== */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-add {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-add:active {
+            transform: translateY(0);
+        }
+
+        /* ==================== LISTAS ==================== */
+        .lista-titulo {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #555;
+            margin: 20px 0 10px 0;
+            padding-top: 15px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .lista-items {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .lista-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            transition: transform 0.2s;
+        }
+
+        .lista-item:hover {
+            transform: translateX(5px);
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-descricao {
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .item-detalhes {
+            font-size: 0.85rem;
+            color: #777;
+        }
+
+        .item-categoria {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            color: #555;
+            margin-left: 8px;
+        }
+
+        .item-valor {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-right: 15px;
+        }
+
+        .item-valor.receita {
+            color: #28a745;
+        }
+
+        .item-valor.gasto {
+            color: #dc3545;
+        }
+
+        .btn-remover {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-remover:hover {
+            background: #ee5a5a;
+        }
+
+        .lista-vazia {
+            text-align: center;
+            padding: 30px;
+            color: #aaa;
+            font-style: italic;
+        }
+
+        /* ==================== RESUMO FINANCEIRO ==================== */
+        .resumo {
+            margin-bottom: 20px;
+        }
+
+        .resumo .card-icon {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .resumo .card-title {
+            color: #1976d2;
+        }
+
+        .resumo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .resumo-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .resumo-item {
+            text-align: center;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .resumo-item.receitas-total {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        }
+
+        .resumo-item.gastos-total {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+        }
+
+        .resumo-item.lucro-total {
+            background: linear-gradient(135deg, #cce5ff 0%, #b8daff 100%);
+        }
+
+        .resumo-item.lucro-negativo {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+        }
+
+        .resumo-label {
+            font-size: 0.9rem;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .resumo-valor {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .resumo-item.receitas-total .resumo-valor {
+            color: #28a745;
+        }
+
+        .resumo-item.gastos-total .resumo-valor {
+            color: #dc3545;
+        }
+
+        .resumo-item.lucro-total .resumo-valor {
+            color: #1976d2;
+        }
+
+        .resumo-item.lucro-negativo .resumo-valor {
+            color: #856404;
+        }
+
+        /* ==================== GRÁFICOS ==================== */
+        .graficos-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .graficos-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .grafico-container {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .grafico-titulo {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sem-dados {
+            text-align: center;
+            color: #aaa;
+            font-style: italic;
+            padding: 50px 20px;
+        }
+
+        /* ==================== SCROLLBAR CUSTOMIZADA ==================== */
+        .lista-items::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .lista-items::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .lista-items::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+
+        .lista-items::-webkit-scrollbar-thumb:hover {
+            background: #aaa;
+        }
+
+        /* ==================== ANIMAÇÕES ==================== */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .lista-item {
+            animation: fadeIn 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Cabeçalho -->
+        <header>
+            <h1>💰 Controle Financeiro</h1>
+            <p>Sistema simples para pequenos negócios</p>
+        </header>
+
+        <!-- Resumo Financeiro -->
+        <section class="card resumo">
+            <div class="card-header">
+                <div class="card-icon">📊</div>
+                <h2 class="card-title">Resumo Financeiro</h2>
+            </div>
+            <div class="resumo-grid">
+                <div class="resumo-item receitas-total">
+                    <div class="resumo-label">Total de Receitas</div>
+                    <div class="resumo-valor" id="total-receitas">R$ 0,00</div>
+                </div>
+                <div class="resumo-item gastos-total">
+                    <div class="resumo-label">Total de Gastos</div>
+                    <div class="resumo-valor" id="total-gastos">R$ 0,00</div>
+                </div>
+                <div class="resumo-item lucro-total" id="lucro-container">
+                    <div class="resumo-label">Lucro</div>
+                    <div class="resumo-valor" id="total-lucro">R$ 0,00</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Grid Principal: Receitas e Gastos -->
+        <div class="main-grid">
+            <!-- Seção de Receitas -->
+            <section class="card receitas">
+                <div class="card-header">
+                    <div class="card-icon">📈</div>
+                    <h2 class="card-title">Receitas (Entradas)</h2>
+                </div>
+                <form id="form-receita">
+                    <div class="form-group">
+                        <label for="receita-valor">Valor (R$)</label>
+                        <input type="number" id="receita-valor" placeholder="0,00" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="receita-data">Data</label>
+                        <input type="date" id="receita-data" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="receita-descricao">Descrição</label>
+                        <input type="text" id="receita-descricao" placeholder="Ex: Venda de produtos" required>
+                    </div>
+                    <button type="submit" class="btn-add">+ Adicionar Receita</button>
+                </form>
+                <h3 class="lista-titulo">Receitas Registradas</h3>
+                <div class="lista-items" id="lista-receitas">
+                    <p class="lista-vazia">Nenhuma receita registrada</p>
+                </div>
+            </section>
+
+            <!-- Seção de Gastos -->
+            <section class="card gastos">
+                <div class="card-header">
+                    <div class="card-icon">📉</div>
+                    <h2 class="card-title">Gastos (Saídas)</h2>
+                </div>
+                <form id="form-gasto">
+                    <div class="form-group">
+                        <label for="gasto-valor">Valor (R$)</label>
+                        <input type="number" id="gasto-valor" placeholder="0,00" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="gasto-data">Data</label>
+                        <input type="date" id="gasto-data" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="gasto-descricao">Descrição</label>
+                        <input type="text" id="gasto-descricao" placeholder="Ex: Compra de estoque" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="gasto-categoria">Categoria</label>
+                        <select id="gasto-categoria" required>
+                            <option value="">Selecione uma categoria</option>
+                            <option value="aluguel">🏠 Aluguel</option>
+                            <option value="estoque">📦 Estoque</option>
+                            <option value="marketing">📣 Marketing</option>
+                            <option value="contas">💡 Contas (Água, Luz, etc)</option>
+                            <option value="salarios">👥 Salários</option>
+                            <option value="equipamentos">🔧 Equipamentos</option>
+                            <option value="transporte">🚗 Transporte</option>
+                            <option value="outros">📌 Outros</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-add">+ Adicionar Gasto</button>
+                </form>
+                <h3 class="lista-titulo">Gastos Registrados</h3>
+                <div class="lista-items" id="lista-gastos">
+                    <p class="lista-vazia">Nenhum gasto registrado</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- Gráficos -->
+        <div class="graficos-grid">
+            <div class="grafico-container">
+                <h3 class="grafico-titulo">Receitas vs Gastos</h3>
+                <div class="chart-wrapper">
+                    <canvas id="grafico-geral"></canvas>
+                </div>
+            </div>
+            <div class="grafico-container">
+                <h3 class="grafico-titulo">Gastos por Categoria</h3>
+                <div class="chart-wrapper">
+                    <canvas id="grafico-categorias"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DADOS E ESTADO ====================
+        
+        // Estrutura de dados principal
+        let dados = {
+            receitas: [],
+            gastos: []
+        };
+
+        // Referências dos gráficos
+        let graficoGeral = null;
+        let graficoCategorias = null;
+
+        // Mapeamento de categorias para cores
+        const coresCategorias = {
+            'aluguel': '#FF6384',
+            'estoque': '#36A2EB',
+            'marketing': '#FFCE56',
+            'contas': '#4BC0C0',
+            'salarios': '#9966FF',
+            'equipamentos': '#FF9F40',
+            'transporte': '#C9CBCF',
+            'outros': '#7C8798'
+        };
+
+        // Nomes amigáveis das categorias
+        const nomesCategorias = {
+            'aluguel': '🏠 Aluguel',
+            'estoque': '📦 Estoque',
+            'marketing': '📣 Marketing',
+            'contas': '💡 Contas',
+            'salarios': '👥 Salários',
+            'equipamentos': '🔧 Equipamentos',
+            'transporte': '🚗 Transporte',
+            'outros': '📌 Outros'
+        };
+
+        // ==================== FUNÇÕES UTILITÁRIAS ====================
+
+        /**
+         * Formata um número para moeda brasileira
+         */
+        function formatarMoeda(valor) {
+            return valor.toLocaleString('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            });
+        }
+
+        /**
+         * Formata uma data para o padrão brasileiro
+         */
+        function formatarData(dataString) {
+            const data = new Date(dataString + 'T00:00:00');
+            return data.toLocaleDateString('pt-BR');
+        }
+
+        /**
+         * Gera um ID único
+         */
+        function gerarId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        /**
+         * Define a data atual como padrão nos campos de data
+         */
+        function definirDataAtual() {
+            const hoje = new Date().toISOString().split('T')[0];
+            document.getElementById('receita-data').value = hoje;
+            document.getElementById('gasto-data').value = hoje;
+        }
+
+        // ==================== PERSISTÊNCIA (localStorage) ====================
+
+        /**
+         * Salva os dados no localStorage
+         */
+        function salvarDados() {
+            localStorage.setItem('controleFinanceiro', JSON.stringify(dados));
+        }
+
+        /**
+         * Carrega os dados do localStorage
+         */
+        function carregarDados() {
+            const dadosSalvos = localStorage.getItem('controleFinanceiro');
+            if (dadosSalvos) {
+                dados = JSON.parse(dadosSalvos);
+            }
+        }
+
+        // ==================== CÁLCULOS ====================
+
+        /**
+         * Calcula o total de receitas
+         */
+        function calcularTotalReceitas() {
+            return dados.receitas.reduce((total, item) => total + item.valor, 0);
+        }
+
+        /**
+         * Calcula o total de gastos
+         */
+        function calcularTotalGastos() {
+            return dados.gastos.reduce((total, item) => total + item.valor, 0);
+        }
+
+        /**
+         * Calcula os gastos agrupados por categoria
+         */
+        function calcularGastosPorCategoria() {
+            const gastosPorCategoria = {};
+            
+            dados.gastos.forEach(gasto => {
+                if (gastosPorCategoria[gasto.categoria]) {
+                    gastosPorCategoria[gasto.categoria] += gasto.valor;
+                } else {
+                    gastosPorCategoria[gasto.categoria] = gasto.valor;
+                }
+            });
+            
+            return gastosPorCategoria;
+        }
+
+        // ==================== RENDERIZAÇÃO ====================
+
+        /**
+         * Atualiza o resumo financeiro
+         */
+        function atualizarResumo() {
+            const totalReceitas = calcularTotalReceitas();
+            const totalGastos = calcularTotalGastos();
+            const lucro = totalReceitas - totalGastos;
+
+            document.getElementById('total-receitas').textContent = formatarMoeda(totalReceitas);
+            document.getElementById('total-gastos').textContent = formatarMoeda(totalGastos);
+            document.getElementById('total-lucro').textContent = formatarMoeda(lucro);
+
+            // Atualiza estilo do lucro baseado no valor
+            const lucroContainer = document.getElementById('lucro-container');
+            if (lucro < 0) {
+                lucroContainer.classList.add('lucro-negativo');
+                lucroContainer.classList.remove('lucro-total');
+            } else {
+                lucroContainer.classList.add('lucro-total');
+                lucroContainer.classList.remove('lucro-negativo');
+            }
+        }
+
+        /**
+         * Renderiza a lista de receitas
+         */
+        function renderizarReceitas() {
+            const lista = document.getElementById('lista-receitas');
+            
+            if (dados.receitas.length === 0) {
+                lista.innerHTML = '<p class="lista-vazia">Nenhuma receita registrada</p>';
+                return;
+            }
+
+            // Ordena por data (mais recente primeiro)
+            const receitasOrdenadas = [...dados.receitas].sort((a, b) => 
+                new Date(b.data) - new Date(a.data)
+            );
+
+            lista.innerHTML = receitasOrdenadas.map(receita => `
+                <div class="lista-item">
+                    <div class="item-info">
+                        <div class="item-descricao">${receita.descricao}</div>
+                        <div class="item-detalhes">${formatarData(receita.data)}</div>
+                    </div>
+                    <div class="item-valor receita">${formatarMoeda(receita.valor)}</div>
+                    <button class="btn-remover" onclick="removerReceita('${receita.id}')" title="Remover">×</button>
+                </div>
+            `).join('');
+        }
+
+        /**
+         * Renderiza a lista de gastos
+         */
+        function renderizarGastos() {
+            const lista = document.getElementById('lista-gastos');
+            
+            if (dados.gastos.length === 0) {
+                lista.innerHTML = '<p class="lista-vazia">Nenhum gasto registrado</p>';
+                return;
+            }
+
+            // Ordena por data (mais recente primeiro)
+            const gastosOrdenados = [...dados.gastos].sort((a, b) => 
+                new Date(b.data) - new Date(a.data)
+            );
+
+            lista.innerHTML = gastosOrdenados.map(gasto => `
+                <div class="lista-item">
+                    <div class="item-info">
+                        <div class="item-descricao">
+                            ${gasto.descricao}
+                            <span class="item-categoria">${nomesCategorias[gasto.categoria] || gasto.categoria}</span>
+                        </div>
+                        <div class="item-detalhes">${formatarData(gasto.data)}</div>
+                    </div>
+                    <div class="item-valor gasto">-${formatarMoeda(gasto.valor)}</div>
+                    <button class="btn-remover" onclick="removerGasto('${gasto.id}')" title="Remover">×</button>
+                </div>
+            `).join('');
+        }
+
+        // ==================== GRÁFICOS ====================
+
+        /**
+         * Atualiza o gráfico geral (Receitas vs Gastos)
+         */
+        function atualizarGraficoGeral() {
+            const ctx = document.getElementById('grafico-geral').getContext('2d');
+            const totalReceitas = calcularTotalReceitas();
+            const totalGastos = calcularTotalGastos();
+
+            // Destrói o gráfico anterior se existir
+            if (graficoGeral) {
+                graficoGeral.destroy();
+            }
+
+            // Se não houver dados, mostra mensagem
+            if (totalReceitas === 0 && totalGastos === 0) {
+                ctx.canvas.parentElement.innerHTML = '<p class="sem-dados">Adicione receitas ou gastos para ver o gráfico</p>';
+                return;
+            }
+
+            // Recria o canvas se necessário
+            if (!document.getElementById('grafico-geral')) {
+                ctx.canvas.parentElement.innerHTML = '<canvas id="grafico-geral"></canvas>';
+            }
+
+            graficoGeral = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Receitas', 'Gastos'],
+                    datasets: [{
+                        data: [totalReceitas, totalGastos],
+                        backgroundColor: ['#28a745', '#dc3545'],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + formatarMoeda(context.raw);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        /**
+         * Atualiza o gráfico de categorias
+         */
+        function atualizarGraficoCategorias() {
+            const ctx = document.getElementById('grafico-categorias').getContext('2d');
+            const gastosPorCategoria = calcularGastosPorCategoria();
+
+            // Destrói o gráfico anterior se existir
+            if (graficoCategorias) {
+                graficoCategorias.destroy();
+            }
+
+            // Se não houver dados, mostra mensagem
+            if (Object.keys(gastosPorCategoria).length === 0) {
+                ctx.canvas.parentElement.innerHTML = '<p class="sem-dados">Adicione gastos para ver o gráfico por categoria</p>';
+                return;
+            }
+
+            // Recria o canvas se necessário
+            if (!document.getElementById('grafico-categorias')) {
+                ctx.canvas.parentElement.innerHTML = '<canvas id="grafico-categorias"></canvas>';
+            }
+
+            const categorias = Object.keys(gastosPorCategoria);
+            const valores = Object.values(gastosPorCategoria);
+            const cores = categorias.map(cat => coresCategorias[cat] || '#999');
+            const labels = categorias.map(cat => nomesCategorias[cat] || cat);
+
+            graficoCategorias = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: valores,
+                        backgroundColor: cores,
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                usePointStyle: true,
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const porcentagem = ((context.raw / total) * 100).toFixed(1);
+                                    return context.label + ': ' + formatarMoeda(context.raw) + ' (' + porcentagem + '%)';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        /**
+         * Atualiza todos os gráficos
+         */
+        function atualizarGraficos() {
+            atualizarGraficoGeral();
+            atualizarGraficoCategorias();
+        }
+
+        // ==================== AÇÕES (CRUD) ====================
+
+        /**
+         * Adiciona uma nova receita
+         */
+        function adicionarReceita(event) {
+            event.preventDefault();
+
+            const valor = parseFloat(document.getElementById('receita-valor').value);
+            const data = document.getElementById('receita-data').value;
+            const descricao = document.getElementById('receita-descricao').value.trim();
+
+            if (valor <= 0 || !data || !descricao) {
+                alert('Por favor, preencha todos os campos corretamente.');
+                return;
+            }
+
+            const novaReceita = {
+                id: gerarId(),
+                valor: valor,
+                data: data,
+                descricao: descricao
+            };
+
+            dados.receitas.push(novaReceita);
+            salvarDados();
+            atualizarTudo();
+
+            // Limpa o formulário
+            document.getElementById('form-receita').reset();
+            definirDataAtual();
+        }
+
+        /**
+         * Adiciona um novo gasto
+         */
+        function adicionarGasto(event) {
+            event.preventDefault();
+
+            const valor = parseFloat(document.getElementById('gasto-valor').value);
+            const data = document.getElementById('gasto-data').value;
+            const descricao = document.getElementById('gasto-descricao').value.trim();
+            const categoria = document.getElementById('gasto-categoria').value;
+
+            if (valor <= 0 || !data || !descricao || !categoria) {
+                alert('Por favor, preencha todos os campos corretamente.');
+                return;
+            }
+
+            const novoGasto = {
+                id: gerarId(),
+                valor: valor,
+                data: data,
+                descricao: descricao,
+                categoria: categoria
+            };
+
+            dados.gastos.push(novoGasto);
+            salvarDados();
+            atualizarTudo();
+
+            // Limpa o formulário
+            document.getElementById('form-gasto').reset();
+            definirDataAtual();
+        }
+
+        /**
+         * Remove uma receita pelo ID
+         */
+        function removerReceita(id) {
+            if (confirm('Deseja realmente remover esta receita?')) {
+                dados.receitas = dados.receitas.filter(r => r.id !== id);
+                salvarDados();
+                atualizarTudo();
+            }
+        }
+
+        /**
+         * Remove um gasto pelo ID
+         */
+        function removerGasto(id) {
+            if (confirm('Deseja realmente remover este gasto?')) {
+                dados.gastos = dados.gastos.filter(g => g.id !== id);
+                salvarDados();
+                atualizarTudo();
+            }
+        }
+
+        // ==================== ATUALIZAÇÃO GERAL ====================
+
+        /**
+         * Atualiza toda a interface
+         */
+        function atualizarTudo() {
+            atualizarResumo();
+            renderizarReceitas();
+            renderizarGastos();
+            atualizarGraficos();
+        }
+
+        // ==================== INICIALIZAÇÃO ====================
+
+        /**
+         * Inicializa o sistema
+         */
+        function inicializar() {
+            // Carrega dados salvos
+            carregarDados();
+
+            // Define data atual nos campos
+            definirDataAtual();
+
+            // Configura eventos dos formulários
+            document.getElementById('form-receita').addEventListener('submit', adicionarReceita);
+            document.getElementById('form-gasto').addEventListener('submit', adicionarGasto);
+
+            // Renderiza a interface
+            atualizarTudo();
+        }
+
+        // Inicia quando o DOM estiver pronto
+        document.addEventListener('DOMContentLoaded', inicializar);
+    </script>
+</body>
+</html>
